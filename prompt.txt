@@ -1,7 +1,5 @@
 rodas esses promps no bash para usar o projecto
 
-
-
 for x in {1..5}; do
   nasm -f elf64 "fase${x}.asm" -o "fase${x}.o"
   ld -o "fase${x}_teste" "fase${x}.o" "check_fase${x}.o" \
@@ -9,10 +7,15 @@ for x in {1..5}; do
   "./fase${x}_teste"
 done
 
-
 for x in {1..5}; do
   ld -o "programa_fase${x}" "fase${x}.o" alsa.o -l:libasound.so.2 \
     --dynamic-linker /lib64/ld-linux-x86-64.so.2
   "./programa_fase${x}"
 done
+
+
+
+
+
+
 

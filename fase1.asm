@@ -7,36 +7,30 @@ section .bss
 section .text
 _start: 
     call sound_init
-    xor ecx, ecx 
-    xor edx, edx
+    xor ebx, ebx
 
 ciclo:  
-    cmp ecx, 44100
-    jae tocar
-
+    mov eax, ebx
+    xor edx, edx
+    mov ecx, 100 
+    div ecx
     mov ax, 4000
     cmp edx, 50
-    jb  guardar
+    jb guardar
     mov ax, -4000
 
-guardar: 
-    mov [bloco1 + rcx*2], ax
+guardar:    
+    mov [bloco1 + rbx*2], ax
 
-    inc edx
-    cmp edx, 100
-    jb proxima
-    xor edx, edx
+    inc ebx
+    cmp ebx, 44100
+    jb ciclo 
 
-proxima: 
-     inc ecx
-     jmp ciclo
-
-tocar: 
     mov rdi, bloco1
     mov esi, 44100
     call sound_play
-
     call sound_close
+
     mov eax, 60
     xor edi, edi
     syscall

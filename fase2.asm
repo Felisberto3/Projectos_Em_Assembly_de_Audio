@@ -3,66 +3,69 @@ extern sound_init, sound_play, sound_close
 section .data
     F dd 321
     D dd 0.5
-    taxa_F dd 44100.0
 
 section .bss
-    bloco resw 441000
+    amostras resw 441000
 
 section .text
 global  _start
 _start: 
     call sound_init
     movss xmm0, [D]
-    mulss xmm0, [taxa_F]
+    mov eax, 44100
+    cvtsi2ss xmm1, eax
+    mulss xmm0, xmm1
     cvttss2si ebx, xmm0
-    cmp ebx, 441000
-    jbe n_ok
-    mov ebx, 441000
-n_ok: 
-    xor ecx, ecx
-zeros: 
-    cmp ecx, ebx   
-    jae zeros_fim
-    mov word [bloco + rcx*2], 0
-    inc ecx
-    jmp zeros
-zeros_fim: 
+
+    xor esi,esi
+
+zero:
+    mov word [amostras + rsi*2], 0
+    inc esi
+    cmp esi, ebx
+    jb zero
+
     mov ecx, [F]
-    test ecx, ecx
-    jz tocar
+    cmp ecx, 0
+    je tocar
+
     mov eax, 44100
     xor edx, edx
     div ecx
-    mov r10d, eax
-    mov r11d, eax
-    shr r11d, 1
-    xor edx, edx
-    xor ecx, ecx
+    mov ecx, eax
+    shr eax, 1
+    mov r8d, eax
 
-onda: 
-    cmp ecx, ebx
-    jae tocar
+    xor esi, esi
+    xor edx, edx
+
+ciclo:
     mov ax, 4000
-    cmp edx, r11d
+    cmp edx, r8d
     jb guardar
     mov ax, -4000
-guardar: 
-    mov [bloco + rcx*2], ax
-    inc edx
-    cmp edx, r10d 
-    jb prox
-    xor edx, edx
-prox: 
-    inc ecx
-    jmp onda
 
-tocar: 
-    mov rdi, bloco
+guardar:    
+    mov [amostras + rsi*2], ax
+
+    inc edx
+    cmp     edx, ecx
+    jb seguinte
+    xor edx, edx
+
+seguinte:
+    inc esi
+    cmp esi, ebx
+    jb ciclo
+
+tocar:  
+    mov rdi, amostras
     mov esi, ebx
     call sound_play
+
     call sound_close
 
 
-    mov eax, 60         
-    xor edi, edi    
+    mov eax, 60
+    xor edi, edi
     syscall
