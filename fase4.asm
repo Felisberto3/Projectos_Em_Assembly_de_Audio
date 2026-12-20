@@ -1,5 +1,10 @@
 extern sound_init, sound_play, sound_close
 
+MAX_AMOSTRAS equ 441000
+AMPLITUDE equ 4000
+TAXA_AMOSTRAGEM equ 44100
+
+
 section .data
     sequencia:
         dd 1.0
@@ -13,7 +18,7 @@ section .data
     n_blocos equ 4
 
 section .bss
-    bloco1 resw 441000
+    bloco1 resw MAX_AMOSTRAS
 
 section .text
 
@@ -37,7 +42,7 @@ voz:
    cmp ecx, 0
    je proxima_voz
 
-   mov eax, 44100
+   mov eax, TAXA_AMOSTRAGEM
    xor edx, edx
    div ecx
    mov ecx, eax
@@ -48,10 +53,10 @@ voz:
    xor edx, edx
 
 amostra: 
-    mov ax, 4000
+    mov ax, AMPLITUDE
     cmp edx, r11d
     jb somar 
-    mov ax, -4000
+    mov ax, -AMPLITUDE
 
 somar:
     add [r8 + rdi*2], ax
@@ -78,7 +83,7 @@ _start:
 
 proximo_bloco:
     movss xmm0, [r12]
-    mov eax, 44100
+    mov eax, TAXA_AMOSTRAGEM
     cvtsi2ss xmm1, eax
     mulss xmm0, xmm1
     cvttss2si ebx, xmm0

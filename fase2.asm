@@ -1,18 +1,21 @@
 extern sound_init, sound_play, sound_close
+MAX_AMOSTRAS equ 441000
+AMPLITUDE equ 4000
+TAXA_AMOSTRAGEM equ 44100
 
 section .data
     F dd 321
     D dd 0.5
 
 section .bss
-    amostras resw 441000
+    amostras resw MAX_AMOSTRAS
 
 section .text
 global  _start
 _start: 
     call sound_init
     movss xmm0, [D]
-    mov eax, 44100
+    mov eax, TAXA_AMOSTRAGEM
     cvtsi2ss xmm1, eax
     mulss xmm0, xmm1
     cvttss2si ebx, xmm0
@@ -29,7 +32,7 @@ zero:
     cmp ecx, 0
     je tocar
 
-    mov eax, 44100
+    mov eax, TAXA_AMOSTRAGEM
     xor edx, edx
     div ecx
     mov ecx, eax
@@ -40,10 +43,10 @@ zero:
     xor edx, edx
 
 ciclo:
-    mov ax, 4000
+    mov ax, AMPLITUDE
     cmp edx, r8d
     jb guardar
-    mov ax, -4000
+    mov ax, -AMPLITUDE
 
 guardar:    
     mov [amostras + rsi*2], ax

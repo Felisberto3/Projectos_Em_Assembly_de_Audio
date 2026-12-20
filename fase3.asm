@@ -1,11 +1,15 @@
 extern sound_init, sound_play, sound_close
+MAX_AMOSTRAS equ 441000
+AMPLITUDE equ 4000
+TAXA_AMOSTRAGEM equ 44100
+
 
 section .data
     D dd  2.5
     notas:dw 131, 165, 196, 262, 330, 392
 
 section .bss
-    bloco1 resw 441000
+    bloco1 resw MAX_AMOSTRAS
 
 section .text
 gerar_acorde: 
@@ -39,10 +43,10 @@ voz:
    xor edx, edx
 
 amostra:
-    mov ax, 4000
+    mov ax, AMPLITUDE
     cmp edx, r11d
     jb somar
-    mov ax, -4000
+    mov ax, -AMPLITUDE
 
 somar: 
     add [r8 + rdi*2], ax

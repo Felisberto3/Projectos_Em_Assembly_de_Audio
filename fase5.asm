@@ -1,11 +1,15 @@
 extern sound_init, sound_play, sound_close
+MAX_AMOSTRAS equ 441000
+AMPLITUDE equ 4000
+TAXA_AMOSTRAGEM equ 44100
+
 
 section .data
     ficheiro db "musica.bin", 0
 
 section .bss
     bloco resb 16
-    bloco1 resw 441000
+    bloco1 resw MAX_AMOSTRAS
 
 section .text
 gerar_acorde: 
@@ -28,7 +32,7 @@ voz:
    cmp ecx, 0
    je proxima_voz
 
-   mov eax, 44100
+   mov eax, TAXA_AMOSTRAGEM
    xor edx, edx
    div ecx
    mov ecx, eax
@@ -39,10 +43,10 @@ voz:
    xor edx, edx
 
 amostra: 
-    mov ax, 4000
+    mov ax, AMPLITUDE
     cmp edx, r11d
     jb somar 
-    mov ax, -4000
+    mov ax, -AMPLITUDE
 
 somar:
     add [r8 + rdi*2], ax
@@ -82,7 +86,7 @@ proximo_bloco:
     jne fim
 
     movss xmm0, [bloco]
-    mov eax, 44100
+    mov eax, TAXA_AMOSTRAGEM
     cvtsi2ss xmm1, eax
     mulss xmm0, xmm1
     cvttss2si ebx, xmm0
